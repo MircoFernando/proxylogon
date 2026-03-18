@@ -4,13 +4,13 @@ const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   console.log('[BACKEND] Hit:', req.method, req.url);
 
-  if (req.url === '/mapi/nspi' && req.method === 'GET') {
+  if (req.url === '/ews/mapi/nspi' && req.method === 'GET') {
     console.log('[BACKEND] *** SENSITIVE: LegacyDN endpoint accessed ***');
     res.end(JSON.stringify({
       legacyDN: '/o=ExchangeLabs/ou=Exchange/cn=Recipients/cn=administrator',
       note: 'INTERNAL ONLY - not reachable externally without SSRF'
     }));
-  } else if (req.url === '/ecp/proxyLogon.ecp' && req.method === 'POST') {
+  } else if (req.url === '/ews/ecp/proxyLogon.ecp' && req.method === 'POST') {
     console.log('[BACKEND] *** CRITICAL: Admin SID endpoint accessed ***');
     res.end(JSON.stringify({
       sid: 'S-1-5-21-1234567890-987654321-500',
@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
   }
 });
 
-// IMPORTANT: binds to 127.0.0.1 only — not reachable from network
-server.listen(444, '127.0.0.1', () => {
+
+server.listen(444, '0.0.0.0', () => {
   console.log('[BACKEND] Internal server on 127.0.0.1:444 (localhost only)');
 });

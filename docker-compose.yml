@@ -1,0 +1,30 @@
+version: '3.3'
+
+services:
+
+  # ── INTERNAL backend ─────────────────────────────────────────
+  # NO "ports:" mapping — completely invisible from the network.
+  # Kali cannot reach this directly. Only SSRF can reach it.
+  # This mirrors Exchange backend on port 444 (internal only).
+  backend:
+    build: ./backend
+    container_name: exchange-backend
+    networks:
+      - exchange-internal
+
+  # ── VULNERABLE frontend ───────────────────────────────────────
+  # Port 8080 exposed — Kali can reach this.
+  # Contains the SSRF flaw in the /ews/ route.
+  frontend:
+    build: ./frontend
+    container_name: exchange-frontend
+    ports:
+      - "8080:8080"
+    networks:
+      - exchange-internal
+    depends_on:
+      - backend
+
+networks:
+  exchange-internal:
+    driver: bridge
